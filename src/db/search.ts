@@ -199,7 +199,7 @@ export async function searchPosts(
        FROM post
        WHERE (title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\')
          AND parentId IS NULL
-         AND isDeleted = 0 AND isArchived = 0
+         AND isDeleted = 0
        ORDER BY rank ASC, createdAt DESC
        LIMIT ?`
     )
@@ -268,7 +268,7 @@ export async function searchComments(
        FROM post c
        WHERE c.content LIKE ? ESCAPE '\\'
          AND c.parentId IS NOT NULL
-         AND c.isDeleted = 0 AND c.isArchived = 0
+         AND c.isDeleted = 0
        ORDER BY c.createdAt DESC
        LIMIT ?`
     )
@@ -290,7 +290,7 @@ export async function searchComments(
     // 父帖必须还在、且当前用户看得到
     const parent = await db
       .prepare(
-        "SELECT id, authorId, visibility, blockId FROM post WHERE id = ? AND isDeleted = 0 AND isArchived = 0"
+        "SELECT id, authorId, visibility, blockId FROM post WHERE id = ? AND isDeleted = 0"
       )
       .bind(row.parentId)
       .first<{
@@ -477,7 +477,7 @@ export async function searchTimeline(
          END as rank
        FROM timeline_event
        WHERE (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')
-         AND status = 'approved' AND isArchived = 0
+         AND status = 'approved'
        ORDER BY rank ASC, eventDate DESC
        LIMIT ? OFFSET ?`
     )
@@ -523,7 +523,7 @@ export async function searchConfessions(
       `SELECT id, content, createdAt
        FROM confession
        WHERE content LIKE ? ESCAPE '\\'
-         AND isDeleted = 0 AND isArchived = 0
+         AND isDeleted = 0
        ORDER BY createdAt DESC
        LIMIT ? OFFSET ?`
     )
