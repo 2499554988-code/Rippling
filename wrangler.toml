@@ -1,4 +1,4 @@
-name = "rippling"
+name = "longgaobei-final"
 compatibility_flags = ["nodejs_compat"]
 
 [[d1_databases]]
