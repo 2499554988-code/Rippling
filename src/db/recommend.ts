@@ -17,6 +17,10 @@
  *   - 大事记（status = 'approved'）
  *   - 投票
  *
+ * 归档内容照常参与：归档只是把快照加密存到 archive/ 并把 D1 的 isArchived 置 1，
+ * 正文仍在 D1（与搜索一致），所以这里不过滤 isArchived。
+ * 首页置顶区是另一套逻辑，归档后会从置顶区消失，见 docs/pinning.md。
+ *
  * 游标分页：ORDER BY score DESC, id ASC；WHERE (score < lastScore) OR (score = lastScore AND id > lastId)
  */
 
@@ -197,12 +201,12 @@ export async function listRecommendations(
 
   // 站点配置和候选数据一起取：权重/基础分以数据库为准（没有就用默认值）
   const [posts, confessions, timelines, votes, siteConfig] = await Promise.all([
-    // 顶级帖子（未删除、未归档）
+    // 顶级帖子（未删除；归档内容也参与）
     db
       .prepare(
         `SELECT id, parentId, authorId, authorVisible, title, content, visibility, blockId, isPinned, createdAt
          FROM post
-         WHERE parentId IS NULL AND isDeleted = 0 AND isArchived = 0
+         WHERE parentId IS NULL AND isDeleted = 0
          ORDER BY createdAt DESC LIMIT ?`
       )
       .bind(FETCH_LIMIT)
@@ -219,23 +223,23 @@ export async function listRecommendations(
         createdAt: string;
       }>(),
 
-    // 表白墙（未删除、未归档）
+    // 表白墙（未删除；归档内容也参与）
     db
       .prepare(
         `SELECT id, content, createdAt
          FROM confession
-         WHERE isDeleted = 0 AND isArchived = 0
+         WHERE isDeleted = 0
          ORDER BY createdAt DESC LIMIT ?`
       )
       .bind(FETCH_LIMIT)
       .all<{ id: string; content: string; createdAt: string }>(),
 
-    // 大事记（approved + 未删除）
+    // 大事记（approved；归档内容也参与）
     db
       .prepare(
         `SELECT id, title, description, eventDate, submittedBy, createdAt
          FROM timeline_event
-         WHERE status = 'approved' AND isArchived = 0
+         WHERE status = 'approved'
          ORDER BY eventDate DESC LIMIT ?`
       )
       .bind(FETCH_LIMIT)
